@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Приглашение</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070504}
+body{font-family:Georgia,"Times New Roman",serif;color:#ead8b0}
+#app{height:100%;width:100%;position:relative;overflow:hidden;touch-action:none}
+.slide{position:absolute;inset:0;padding:35px 25px 95px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transform:translateX(100%);transition:transform .4s ease,opacity .4s ease;pointer-events:none;background:radial-gradient(circle at 50% 15%,#422716,#120c08 55%,#050403)}
+.slide:before{content:"";position:absolute;inset:14px;border:1px solid #49371e;pointer-events:none}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:auto}
+.slide.left{transform:translateX(-100%)}
+.icon{font-size:58px;margin-bottom:12px}
+.kicker{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#c6a66c}
+h1{font-size:54px;letter-spacing:8px;color:#a9362d;margin:8px 0 20px;text-shadow:2px 2px #35110e}
+h2{font-size:32px;margin:10px 0 18px;color:#e6c98e}
+p{max-width:390px;font-size:18px;line-height:1.55;color:#cbb78f}
+.quote{font-size:22px;color:#ead8b0;line-height:1.5}
+.info{width:min(420px,100%);border:1px solid #584324;margin:15px 0;padding:5px 14px}
+.row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #332718;font-size:14px;gap:10px}
+.row:last-child{border:0}.label{color:#8f7950}.value{font-weight:bold}
+.action{margin-top:20px;padding:15px 22px;border:1px solid #8f3028;border-radius:5px;background:#7b2823;color:#f0dbad;font:bold 15px Georgia,serif;letter-spacing:1px}
+.nav{position:fixed;z-index:50;bottom:22px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:18px}
+.nav button{width:44px;height:40px;padding:0;margin:0;border:1px solid #554226;border-radius:5px;background:#17100b;color:#ead8b0;font:25px Georgia}
+.dots{display:flex;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#594a32}.dot.on{background:#b33a30}
+.small{font-size:11px!important;color:#74603e!important;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="slide active">
+<div class="icon">🕵️</div>
+<div class="kicker">Вам пришло приглашение</div>
+<h1>МАФИЯ</h1>
+<div class="quote">«Ты один из тех, кого пригласили на эту игру.»</div>
+<p>Но будь осторожен… этой ночью не все окажутся теми, за кого себя выдают.</p>
+<div class="action" onclick="go(1)">ОТКРЫТЬ ДОСЬЕ →</div>
+</section>
+
+<section class="slide">
+<div class="icon">🎩</div>
+<div class="kicker">ДОСЬЕ №01</div>
+<h2>Ведущий Илия</h2>
+<p>Именно он будет следить за игрой, объявлять ночь и день и знать всё, что происходит за кулисами.</p>
+<div class="quote">«Я знаю правила. Но не знаю, кому из вас можно доверять.»</div>
+<div class="action" onclick="go(2)">ДАЛЕЕ →</div>
+</section>
+
+<section class="slide">
+<div class="icon">📁</div>
+<div class="kicker">ДОСЬЕ №02</div>
+<h2>Дело открыто</h2>
+<div class="info">
+<div class="row"><span class="label">ВЕДУЩИЙ</span><span class="value">Илия</span></div>
+<div class="row"><span class="label">ДАТА</span><span class="value">29 августа</span></div>
+<div class="row"><span class="label">ДЕНЬ</span><span class="value">Суббота</span></div>
+<div class="row"><span class="label">ВРЕМЯ</span><span class="value">21:00</span></div>
+</div>
+<p class="small">Приходи вовремя. Город уже ждёт.</p>
+<div class="action" onclick="go(3)">ПРОДОЛЖИТЬ →</div>
+</section>
+
+<section class="slide">
+<div class="icon">🌙</div>
+<div class="kicker">ПОСЛЕДНЕЕ ПРЕДУПРЕЖДЕНИЕ</div>
+<h2>Кем ты будешь?</h2>
+<p>Мирным жителем? Комиссаром? Доктором? Или тем, кто выйдет на охоту после наступления темноты?</p>
+<div class="quote">«В мафии опаснее всего тот, кому ты доверяешь.»</div>
+<div class="action" onclick="go(4)">Я ГОТОВ →</div>
+</section>
+
+<section class="slide">
+<div class="icon">🔴</div>
+<div class="kicker">ДЕЛО ПРИНЯТО</div>
+<h2>Ты приглашён.</h2>
+<p>29 августа в 21:00 начнётся игра.</p>
+<div class="quote">Приготовься. Здесь у каждого есть секрет.</div>
+<div class="action" onclick="accept()">ПРИНЯТЬ ПРИГЛАШЕНИЕ</div>
+<p id="ok" class="small" style="display:none">✓ ПРИГЛАШЕНИЕ ПРИНЯТО</p>
+</section>
+
+</div>
+
+<div class="nav">
+<button onclick="go(i-1)">‹</button>
+<div class="dots" id="dots"></div>
+<button onclick="go(i+1)">›</button>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const dots=document.getElementById('dots');
+let i=0,startX=0,startY=0,moved=false;
+
+slides.forEach((_,n)=>{
+ const d=document.createElement('span');
+ d.className='dot';
+ d.onclick=()=>go(n);
+ dots.appendChild(d);
+});
+
+function go(n){
+ if(n<0)n=0;
+ if(n>=slides.length)n=slides.length-1;
+ i=n;
+ slides.forEach((s,k)=>{
+   s.classList.toggle('active',k===i);
+   s.classList.toggle('left',k<i);
+ });
+ [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+}
+
+function accept(){
+ const name=prompt('Введите ваше имя:');
+ if(name&&name.trim()){
+   document.querySelector('.active .action').textContent='✓ ПРИГЛАШЕНИЕ ПРИНЯТО';
+   document.querySelector('.active .action').style.opacity='.7';
+   document.getElementById('ok').style.display='block';
+ }
+}
+
+/* Свайп */
+const app=document.getElementById('app');
+
+app.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1)return;
+ startX=e.touches[0].clientX;
+ startY=e.touches[0].clientY;
+ moved=false;
+},{passive:true});
+
+app.addEventListener('touchmove',e=>{
+ if(e.touches.length!==1)return;
+ const dx=e.touches[0].clientX-startX;
+ const dy=e.touches[0].clientY-startY;
+ if(Math.abs(dx)>20 && Math.abs(dx)>Math.abs(dy)){
+   moved=true;
+   e.preventDefault();
+ }
+},{passive:false});
+
+app.addEventListener('touchend',e=>{
+ if(!moved)return;
+ const dx=e.changedTouches[0].clientX-startX;
+ if(Math.abs(dx)>45) go(i+(dx<0?1:-1));
+},{passive:true});
+
+/* Также работает мышью/трекпадом */
+app.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'){
+   startX=e.clientX; startY=e.clientY; moved=false;
+ }
+});
+app.addEventListener('pointerup',e=>{
+ if(e.pointerType==='mouse'){
+   const dx=e.clientX-startX,dy=e.clientY-startY;
+   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(i+(dx<0?1:-1));
+ }
+});
+
+go(0);
+</script>
+</body>
+</html>
